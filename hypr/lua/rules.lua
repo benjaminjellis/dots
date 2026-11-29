@@ -6,6 +6,12 @@ return function()
   })
 
   hl.window_rule({
+    name = "zen-fullscreen-idle-inhibit",
+    match = { class = "^zen$" },
+    idle_inhibit = "fullscreen",
+  })
+
+  hl.window_rule({
     name = "suppress-maximize-events",
     match = { class = ".*" },
     suppress_event = "maximize",
