@@ -1,1 +1,15 @@
 WRN 2026-10-06T11:47:23.666 ?.11181    server_start:197: Failed to start server: operation not permitted: /var/folders/sb/vth4dfgj33sd4tbw738tnjlh0000gp/T/nvim.ben/oQtHht/nvim.11181.0
+WRN 2026-12-04T14:16:48.863 ui.2       tui_handle_term_mode:226: TUI: terminal mode 69 unavailable, state 0
+WRN 2026-12-04T14:16:48.863 ui.2       tui_handle_term_mode:226: TUI: terminal mode 2026 unavailable, state 0
+WRN 2026-12-04T14:16:48.863 ui.2       tui_handle_term_mode:226: TUI: terminal mode 2027 unavailable, state 0
+WRN 2026-12-04T14:16:48.863 ui.2       tui_handle_term_mode:226: TUI: terminal mode 2031 unavailable, state 0
+WRN 2026-12-04T14:16:48.863 ui.2       tui_handle_term_mode:226: TUI: terminal mode 2048 unavailable, state 0
+WRN 2026-12-04T14:16:48.865 ?.4        server_start:197: Failed to start server: operation not permitted: /run/user/1000/nvim.4.0
+WRN 2026-12-04T14:16:50.442 ui.2       tui_stop:647: TUI: timed out waiting for DA1 response
+WRN 2026-12-04T14:25:56.153 ui.2       tui_handle_term_mode:226: TUI: terminal mode 69 unavailable, state 0
+WRN 2026-12-04T14:25:56.153 ui.2       tui_handle_term_mode:226: TUI: terminal mode 2026 unavailable, state 0
+WRN 2026-12-04T14:25:56.153 ui.2       tui_handle_term_mode:226: TUI: terminal mode 2027 unavailable, state 0
+WRN 2026-12-04T14:25:56.153 ui.2       tui_handle_term_mode:226: TUI: terminal mode 2031 unavailable, state 0
+WRN 2026-12-04T14:25:56.153 ui.2       tui_handle_term_mode:226: TUI: terminal mode 2048 unavailable, state 0
+WRN 2026-12-04T14:25:56.156 ?.3        server_start:197: Failed to start server: operation not permitted: /run/user/1000/nvim.3.0
+WRN 2026-12-04T14:25:57.716 ui.2       tui_stop:647: TUI: timed out waiting for DA1 response

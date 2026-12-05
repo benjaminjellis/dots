@@ -3,32 +3,34 @@ return {
   -- depends on the git extra for highlighting and auto-completion of github issues/prs
   { import = "lazyvim.plugins.extras.lang.git" },
   {
-    "clabby/difftastic.nvim",
-    lazy = false,
-    dependencies = {
-      "MunifTanjim/nui.nvim",
-      -- optional: only needed for :DifftPick
-      "folke/snacks.nvim",
+    "smnatale/remark.nvim",
+    lazy = true,
+    opts = {},
+    keys = {
+      {
+        "<leader>rc",
+        "<cmd>RemarkComment<cr>",
+        mode = { "n", "x" },
+        desc = "comment on current line",
+      },
+      {
+        "<leader>rf",
+        "<cmd>RemarkComment!<cr>",
+        mode = { "n" },
+        desc = "comment on current file",
+      },
+      {
+        "<leader>rd",
+        "<cmd>RemarkDone<cr>",
+        mode = { "n" },
+        desc = "copy review to the clipboard",
+      },
     },
-    config = function()
-      require("difftastic-nvim").setup({
-        download = true, -- Auto-download pre-built binary
-        -- ]c/[c collide with LazyVim's treesitter-textobjects "class" motion, which
-        -- re-attaches on FileType (fired when diff.lua sets filetype for highlighting)
-        -- and clobbers difftastic's buffer-local maps. Rebind off ]c/[c to avoid it.
-        keymaps = {
-          next_hunk = "]h",
-          prev_hunk = "[h",
-        },
-        snacks_picker = {
-          enabled = true,
-        },
-      })
-    end,
   },
   {
     "sindrets/diffview.nvim",
     cmd = { "DiffviewOpen", "DiffviewFileHistory" },
+    lazy = true,
     keys = {
       {
         "<leader>gd",
