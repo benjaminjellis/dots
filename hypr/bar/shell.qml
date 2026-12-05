@@ -343,7 +343,8 @@ ShellRoot {
                     id: volumeButton
                     height: parent.height
                     visible: !!root.audio
-                    text: root.audio?.muted ? "󰝟" : " " + Math.round((root.audio?.volume || 0) * 100) + "%"
+                    icon: root.audio?.muted ? "󰝟" : ""
+                    text: root.audio?.muted ? "" : Math.round((root.audio?.volume || 0) * 100) + "%"
                     selected: root.audio?.muted ?? false
                     onClicked: button => {
                         if (button === Qt.LeftButton && root.audio) root.audio.muted = !root.audio.muted

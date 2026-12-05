@@ -1,4 +1,5 @@
 return function()
+	-- defaults
 	hl.config({
 		input = {
 			kb_layout = "gb",
@@ -19,6 +20,7 @@ return function()
 		},
 	})
 
+	-- desktop keyboard
 	hl.device({
 		name = "mechboards-corne-pro-r2g",
 		kb_layout = "us",
@@ -29,6 +31,7 @@ return function()
 		kb_layout = "us",
 	})
 
+	-- neo built in input devices
 	if require("lua.utils").is_neo() then
 		hl.device({
 			name = "apple-mtp-keyboard",
@@ -37,8 +40,8 @@ return function()
 		})
 		hl.device({
 			name = "apple-mtp-multi-touch",
-			sensitivity = -0.2,
-			scroll_factor = 0.4,
+			sensitivity = -0.05,
+			scroll_factor = 0.2,
 		})
 	end
 end

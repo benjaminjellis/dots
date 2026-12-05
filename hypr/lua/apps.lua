@@ -29,7 +29,6 @@ return {
 		"hyprsunset",
 		"fcitx5 -d",
 		"systemctl --user start hyprpolkitagent",
-		"protonvpn-app",
 		is_neo and "swaync" or nil,
 	},
 }
