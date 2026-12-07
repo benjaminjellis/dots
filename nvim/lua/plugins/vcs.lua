@@ -25,6 +25,12 @@ return {
         mode = { "n" },
         desc = "copy review to the clipboard",
       },
+      {
+        "<leader>rx",
+        "<cmd>RemarkClear<cmd>",
+        mode = { "n" },
+        desc = "clear the current remark review",
+      },
     },
   },
   {
