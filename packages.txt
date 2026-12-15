@@ -3,6 +3,11 @@ hyprpaper
 hypridle
 swaylock
 hyprshot
+wf-recorder
+lua
+slurp
+libpulse
+libnotify
 hyprsunset
 quickshell
 btop

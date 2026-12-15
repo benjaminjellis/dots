@@ -63,7 +63,14 @@ return function(apps)
 	bind_exec(main_mod .. "+ SHIFT + B", apps.work_browser)
 	bind_exec(main_mod .. " + space", apps.launcher)
 	bind_exec(main_mod .. " + F", apps.file_manager)
-	bind_exec(main_mod .. " + S", apps.music)
+	hl.bind(main_mod .. " + S", function()
+		local spotify = apps.is_neo and hl.get_window("class:^chrome-open[.]spotify[.]com__-Default$")
+		if spotify then
+			hl.dispatch(hl.dsp.focus({ window = "address:" .. spotify.address }))
+		else
+			hl.exec_cmd(apps.music)
+		end
+	end)
 	bind_exec(main_mod .. " + N", apps.sunset_warmer)
 	bind_exec(main_mod .. " + SHIFT + N", apps.sunset_cooler)
 	bind_exec(main_mod .. " + V", apps.vpn_connect)
@@ -71,6 +78,7 @@ return function(apps)
 	bind_exec("CONTROL + Space", apps.ime_toggle)
 	bind_exec(main_mod .. "+ CONTROL + Space", apps.ime_toggle)
 	bind_exec(main_mod .. " + SHIFT + S", apps.screenshot_region)
+	bind_exec(main_mod .. " + SHIFT + R", apps.screen_record)
 	bind_exec(main_mod .. "+ P", apps.neg_py)
 	bind_exec(main_mod .. " + SHIFT + Print", apps.screenshot_output)
 end

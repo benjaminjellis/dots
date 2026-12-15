@@ -1,15 +1,16 @@
-/* System 7 palette and Macintosh typography. */
-@define-color sys7_high #f8f9f9;
-@define-color sys7_low #dee2e2;
-@define-color sys7_panel #e8ecec;
-@define-color sys7_shadow #7b8484;
-@define-color sys7_black #000000;
-@define-color sys7_white #ffffff;
-@define-color sys7_alert #790000;
+/* Alert rails inspired by ff.bio/ui/evangelion/components/alert. */
+@define-color raised #43240e;
+@define-color track #12090a;
+@define-color panel #0b0607;
+@define-color line #7b4615;
+@define-color ink #f4e8dc;
+@define-color accent #f08724;
+@define-color alert #e31c18;
+@define-color nominal #5ee39b;
 
 * {
-  font-family: "ChiKareGo2", sans-serif;
-  font-size: 16px;
+  font-family: "Noto Sans CJK JP", sans-serif;
+  font-size: 15px;
   border-radius: 0;
   text-shadow: none;
   transition: none;
@@ -30,46 +31,53 @@ blankwindow,
 
 .notification-row .notification-background .notification,
 .control-center {
-  color: @sys7_black;
-  background: @sys7_panel;
-  border: 1px solid @sys7_black;
+  color: @ink;
+  background: @panel;
+  border: 1px solid @line;
   border-radius: 0;
-  box-shadow: inset 1px 1px @sys7_white,
-              inset -1px -1px @sys7_shadow,
-              3px 3px @sys7_black;
+  box-shadow: none;
 }
 
-/* A narrow striped crown gives each popup a classic window frame. */
+/* A solid status rail for everyday notices; hazard stripes only for emergencies. */
 .notification-row .notification-background .notification {
-  padding: 12px 0 0;
-  background-image: repeating-linear-gradient(
-    180deg, @sys7_high 0px, @sys7_high 1px,
-    @sys7_shadow 1px, @sys7_shadow 2px
-  );
-  background-size: 100% 10px;
+  padding: 0 0 0 10px;
+  border-color: @accent;
+  background-image: linear-gradient(to bottom, @accent, @accent);
+  background-size: 6px 100%;
   background-repeat: no-repeat;
   background-position: left top;
 }
 
+.notification-row .notification-background .notification.low {
+  border-color: #43240e;
+  background-image: linear-gradient(to bottom, @nominal, @nominal);
+}
+
 .notification-row .notification-background .notification.critical {
-  border: 2px solid @sys7_alert;
+  border-color: @alert;
+  background-color: #4a0700;
+  background-image: repeating-linear-gradient(
+    135deg, @alert 0px, @alert 6px,
+    @panel 6px, @panel 11px
+  );
+  background-size: 8px 100%;
 }
 
 .notification .notification-default-action {
-  color: @sys7_black;
+  color: @ink;
   background: transparent;
   border: none;
   border-radius: 0;
   box-shadow: none;
-  padding: 12px;
+  padding: 16px;
 }
 
 .notification .notification-default-action:hover {
-  background: @sys7_high;
+  background: alpha(@accent, 0.08);
 }
 
 .notification .notification-default-action:focus-visible {
-  outline: 1px solid @sys7_black;
+  outline: 1px solid @ink;
   outline-offset: -4px;
 }
 
@@ -78,20 +86,31 @@ blankwindow,
 }
 
 .notification-content .summary {
-  color: @sys7_black;
+  color: @accent;
+  font-family: "JetBrainsMono Nerd Font", "Noto Sans CJK JP", monospace;
+  font-size: 16px;
   font-weight: bold;
-  margin-bottom: 6px;
+  letter-spacing: 0.5px;
+  margin-bottom: 8px;
+}
+
+.notification.low .summary {
+  color: @nominal;
+}
+
+.notification.critical .summary {
+  color: @ink;
 }
 
 .notification-content .body {
-  color: @sys7_black;
-  font-family: "Liberation Sans", sans-serif;
+  color: @ink;
+  font-family: "Noto Sans CJK JP", sans-serif;
   font-size: 14px;
   font-weight: normal;
 }
 
 .notification-content .time {
-  color: #454d4d;
+  color: alpha(@ink, 0.62);
   font-size: 12px;
   margin-right: 28px;
 }
@@ -108,8 +127,8 @@ blankwindow,
 
 .notification .notification-alt-actions {
   padding: 4px 8px 8px;
-  border-top: 1px solid @sys7_shadow;
-  background: @sys7_low;
+  border-top: 1px solid @line;
+  background: @track;
 }
 
 .notification-action {
@@ -120,13 +139,11 @@ blankwindow,
 .close-button,
 .widget-title > button,
 .notification-group-buttons button {
-  color: @sys7_black;
-  background: @sys7_high;
-  border: 1px solid @sys7_black;
+  color: @ink;
+  background: @raised;
+  border: 1px solid @line;
   border-radius: 0;
-  box-shadow: inset 1px 1px @sys7_white,
-              inset -1px -1px @sys7_shadow,
-              1px 1px @sys7_black;
+  box-shadow: none;
   padding: 4px 12px;
 }
 
@@ -134,20 +151,20 @@ blankwindow,
 .close-button:hover,
 .widget-title > button:hover,
 .notification-group-buttons button:hover {
-  background: @sys7_white;
+  background: @raised;
 }
 
 .notification-action > button:active,
 .close-button:active,
 .widget-title > button:active,
 .notification-group-buttons button:active {
-  color: @sys7_white;
-  background: @sys7_black;
+  color: @panel;
+  background: @accent;
   box-shadow: none;
 }
 
 .close-button {
-  margin: 18px 18px 0 0;
+  margin: 12px 18px 0 0;
   min-width: 18px;
   min-height: 18px;
   padding: 0;
@@ -162,65 +179,65 @@ blankwindow,
   margin: 0 0 8px;
   padding: 6px;
   background-image: repeating-linear-gradient(
-    180deg, @sys7_high 0px, @sys7_high 1px,
-    @sys7_shadow 1px, @sys7_shadow 2px
+    120deg, @accent 0px, @accent 6px,
+    @panel 6px, @panel 11px
   );
-  border-bottom: 1px solid @sys7_black;
+  border-bottom: 1px solid @ink;
 }
 
 .widget-title > label {
-  color: @sys7_black;
-  background: @sys7_panel;
+  color: @ink;
+  background: @panel;
   padding: 2px 8px;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: bold;
 }
 
 .widget-dnd {
-  color: @sys7_black;
+  color: @ink;
   margin: 8px;
 }
 
 .widget-dnd label,
 .notification-group-headers,
 .notification-group-header {
-  color: @sys7_black;
+  color: @ink;
 }
 
 .widget-dnd switch {
-  background: @sys7_low;
-  border: 1px solid @sys7_black;
+  background: @track;
+  border: 1px solid @line;
   border-radius: 0;
-  box-shadow: inset 1px 1px @sys7_shadow;
+  box-shadow: none;
 }
 
 .widget-dnd switch:checked {
-  background: @sys7_black;
+  background: @ink;
 }
 
 .widget-dnd switch slider {
-  background: @sys7_high;
-  border: 1px solid @sys7_black;
+  background: @raised;
+  border: 1px solid @line;
   border-radius: 0;
-  box-shadow: inset 1px 1px @sys7_white, inset -1px -1px @sys7_shadow;
+  box-shadow: none;
   min-width: 20px;
   min-height: 18px;
   margin: 2px;
 }
 
 progressbar trough {
-  background: @sys7_white;
-  border: 1px solid @sys7_black;
+  background: @raised;
+  border: 1px solid @line;
   border-radius: 0;
   min-height: 8px;
 }
 
 progressbar progress {
-  background: @sys7_black;
+  background: @nominal;
   border-radius: 0;
   min-height: 8px;
 }
 
 .notification.critical progress {
-  background: @sys7_alert;
+  background: @alert;
 }

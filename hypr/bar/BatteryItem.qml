@@ -18,6 +18,8 @@ BarItem {
     readonly property int iconIndex: Math.max(0, Math.min(9, Math.floor((device?.percentage || 0) * 10)))
 
     visible: device?.isPresent ?? false
+    highlight: "#e31c18"
+    foreground: charging || full ? "#5ee39b" : "#f08724"
     selected: onBattery && percent <= 30
     text: (full ? chargeIcons[9] : (charging ? chargeIcons : levelIcons)[iconIndex]) + (showPercentage ? " " + percent + "%" : "")
     onClicked: button => {
@@ -30,20 +32,20 @@ BarItem {
         anchor.item: item
         implicitWidth: panel.implicitWidth
         implicitHeight: panel.implicitHeight
-        color: "#e8ecec"
+        color: "#0b0607"
 
         BarItem {
             id: panel
             anchors.fill: parent
             minimumWidth: 210
-            implicitHeight: 82
+            implicitHeight: 110
             text: {
-                const power = item.onBattery ? "Charger disconnected" : "Charger connected"
-                const state = item.full ? " · Fully charged" : item.charging ? " · Charging" : ""
+                const power = item.onBattery ? "内部電源" : "外部電源"
+                const state = item.full ? " · 充電完了" : item.charging ? " · 充電中" : ""
                 const minutes = Math.ceil(item.remainingSeconds / 60)
                 const duration = minutes >= 60 ? Math.floor(minutes / 60) + "h " + minutes % 60 + "m" : minutes + "m"
-                const estimate = minutes > 0 ? duration + (item.charging ? " to full" : " remaining") : "Time estimate unavailable"
-                const rate = item.changeRate > 0 ? item.changeRate.toFixed(1) + " W " + (item.charging ? "charging" : "discharging") : "Charge rate unavailable"
+                const estimate = minutes > 0 ? duration + (item.charging ? " 後に充電完了" : " 残り") : "残り時間未定"
+                const rate = item.changeRate > 0 ? item.changeRate.toFixed(1) + " W " + (item.charging ? "充電" : "放電") : "電力計測中"
                 return item.percent + "%" + state + "\n" + power + "\n" + estimate + "\n" + rate
             }
             onClicked: details.visible = false

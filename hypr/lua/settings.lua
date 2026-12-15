@@ -17,10 +17,10 @@ return function()
 		general = {
 			gaps_in = 5,
 			gaps_out = 10,
-			border_size = 4,
+			border_size = 2,
 			col = {
-				active_border = "rgba(c8a000ff)",
-				inactive_border = "rgba(00000000)",
+				active_border = "rgba(f08724ff)",
+				inactive_border = "rgba(43240eff)",
 			},
 			resize_on_border = true,
 			allow_tearing = false,
@@ -28,13 +28,13 @@ return function()
 		},
 		decoration = {
 			rounding = 10,
-			active_opacity = 0.97,
-			inactive_opacity = 0.97,
+			active_opacity = 1.0,
+			inactive_opacity = 1.0,
 			shadow = {
 				enabled = true,
 				range = 5,
 				render_power = 3,
-				color = "rgba(1a1a1aee)",
+				color = "rgba(060405ee)",
 			},
 			blur = {
 				enabled = true,
