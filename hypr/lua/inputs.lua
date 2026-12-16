@@ -32,7 +32,7 @@ return function()
 	})
 
 	-- neo built in input devices
-	if require("lua.utils").is_neo() then
+	if require("lua.utils").is_thopter() then
 		hl.device({
 			name = "apple-mtp-keyboard",
 			kb_layout = "gb",
