@@ -1118,7 +1118,7 @@ binding = "Unassigned"
 id = "toggleFocusedWindowFloating"
 
 [[hotkeys]]
-binding = "Control+Shift+W"
+binding = "Unassigned"
 id = "closeFocusedWindow"
 
 [[hotkeys]]

@@ -189,7 +189,7 @@
             ]
           },
           {
-            "description": "Close the current window with Control+Shift+W",
+            "description": "Close the current window with Command+Shift+W",
             "manipulators": [
               {
                 "type": "basic",
@@ -197,8 +197,11 @@
                   "key_code": "w",
                   "modifiers": {
                     "mandatory": [
-                      "control",
+                      "command",
                       "shift"
+                    ],
+                    "optional": [
+                      "caps_lock"
                     ]
                   }
                 },

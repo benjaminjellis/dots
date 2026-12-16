@@ -27,7 +27,7 @@ return {
       },
       {
         "<leader>rx",
-        "<cmd>RemarkClear<cmd>",
+        "<cmd>RemarkClear<cr>",
         mode = { "n" },
         desc = "clear the current remark review",
       },
