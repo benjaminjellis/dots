@@ -1,4 +1,12 @@
 {
+  "widget-config": {
+    "title": {
+      "text": "通信記録   //   NERV",
+      "clear-all-button": true,
+      "button-text": "全消去"
+    },
+    "dnd": { "text": "通知を停止" }
+  },
   "positionX": "right",
   "positionY": "top",
   "layer": "overlay",

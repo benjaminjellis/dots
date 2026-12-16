@@ -63,6 +63,8 @@ def status():
         return {
             "text": "󰒃 VPN ON" + (f" · {country}" if country else ""),
             "class": "connected",
+            "country": country or "",
+            "server": server,
             "tooltip": "Proton VPN tunnel connected (proton0)"
             + (f"\nCountry: {country}" if country else "")
             + f"\nServer: {server}",

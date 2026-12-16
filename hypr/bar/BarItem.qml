@@ -4,35 +4,27 @@ Rectangle {
     id: item
     property alias text: label.text
     property string icon: ""
-    property color foreground: "#000000"
-    property bool bevel: true
+    property color foreground: "#f4e8dc"
+    property color highlight: "#f08724"
     property bool selected: false
     property int minimumWidth: 0
-    property int padding: 7
+    property int padding: 6
     property alias hovered: pointer.containsMouse
     signal clicked(int button)
     signal scrolled(int delta)
 
     implicitWidth: Math.max(minimumWidth, Math.ceil(content.implicitWidth) + 2 * padding)
-    color: selected ? "#000000" : bevel ? "#e8ecec" : "transparent"
-
-    Rectangle {
-        visible: item.bevel && !item.selected
-        anchors.fill: parent
-        color: "transparent"
-        border.color: "#7b8484"
-        Rectangle { width: parent.width - 1; height: 1; color: "white" }
-        Rectangle { width: 1; height: parent.height - 1; color: "white" }
-    }
+    color: selected ? highlight : hovered ? "#43240e" : "transparent"
+    Behavior on color { ColorAnimation { duration: 110 } }
 
     Row {
         id: content
         anchors.centerIn: parent
-        spacing: 8
+        spacing: 4
 
         Text {
             anchors.verticalCenter: parent.verticalCenter
-            width: Math.max(22, implicitWidth)
+            width: Math.max(20, implicitWidth)
             horizontalAlignment: Text.AlignHCenter
             visible: text !== ""
             text: item.icon
@@ -47,9 +39,9 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             visible: text !== ""
             textFormat: Text.PlainText
-            color: item.selected ? "white" : item.foreground
-            font.family: "ChiKareGo2"
-            font.pixelSize: 16
+            color: item.selected ? "#060405" : item.foreground
+            font.family: "JetBrainsMono Nerd Font"
+            font.pixelSize: 14
             font.bold: true
         }
     }

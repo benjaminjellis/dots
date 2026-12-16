@@ -1,8 +1,8 @@
 background = #062625
 foreground = #d0b892
-selection-foreground = #d0b892
-selection-background = #8cde94
-cursor-color=#d0b892
+selection-foreground = #062625
+selection-background = #f08724
+cursor-color = #f08724
 palette = 0=#0b3335
 palette = 1=#F92672
 palette = 2=#8cde94
