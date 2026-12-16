@@ -1,5 +1,5 @@
 return function()
-		hl.window_rule({
+	hl.window_rule({
 		name = "opaque-mpv",
 		match = { class = "^mpv$" },
 		opacity = "1.0 override 1.0 override 1.0 override",

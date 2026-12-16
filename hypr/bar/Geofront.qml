@@ -3,7 +3,7 @@ import QtQuick
 
 Rectangle {
     id: desktop
-    color: "#051411"
+    color: "#000000"
     property string linkType: "unknown"
     property int wifiStrength: -1
     property int wifiSample: 0
@@ -31,7 +31,7 @@ Rectangle {
         onPaint: {
             const c = getContext("2d")
             c.reset()
-            c.strokeStyle = "#16342b"
+            c.strokeStyle = "#242424"
             c.lineWidth = 1
             c.beginPath()
             for (let x = 0; x < width; x += 50) {

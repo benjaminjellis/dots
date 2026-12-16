@@ -22,6 +22,11 @@ palette = 15=#ffffff
 cursor-style = block
 shell-integration-features = no-cursor
 
+gtk-tabs-location = bottom
+gtk-wide-tabs = true
+gtk-toolbar-style = flat
+gtk-custom-css = ~/code/dots/ghostty/eva.css
+
 font-family = "Liga SFMono Nerd Font"
 font-style = "SemiBold"
 font-size = 15

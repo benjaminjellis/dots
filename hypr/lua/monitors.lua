@@ -2,7 +2,7 @@ local host = require("lua.utils")
 
 if host.is_thopter() then
 	return function()
-		-- The Neo's native mode does not divide evenly at fractional scales.
+		-- The built-in display's native mode does not divide evenly at fractional scales.
 		hl.config({ debug = { disable_scale_checks = true } })
 		hl.monitor({ output = "eDP-1", scale = 1.5 })
 	end
