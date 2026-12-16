@@ -49,3 +49,33 @@ that file from Mozc's dictionary tool:
 ```
 
 After importing, typing `ben`/`benn` in Mozc can convert directly to `ベン`.
+
+## widevine for helium
+
+For a fresh setup, allow Helium to install Widevine once, quit it fully,
+then run these commands once in Bash.
+
+```bash
+(
+  set -e
+  cd ~/.config/net.imput.helium
+  test -s /opt/WidevineCdm/chromium/_platform_specific/linux_arm64/libwidevinecdm.so
+  test ! -e WidevineCdm.before-system
+  mkdir -m 700 WidevineCdm.system
+  hint=WidevineCdm.system/latest-component-updated-widevine-cdm
+  printf '%s' '{"Path":"/opt/WidevineCdm/chromium"}' > "$hint"
+  chmod 400 "$hint"
+  chmod 500 WidevineCdm.system
+  mv -T WidevineCdm WidevineCdm.before-system
+  mv -T WidevineCdm.system WidevineCdm || mv -T WidevineCdm.before-system WidevineCdm
+)
+```
+
+To restore Helium's original copy, quit Helium and run
+
+```bash
+cd ~/.config/net.imput.helium &&
+  test -d WidevineCdm.before-system &&
+  mv -T WidevineCdm WidevineCdm.system &&
+  mv -T WidevineCdm.before-system WidevineCdm
+```

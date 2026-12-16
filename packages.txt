@@ -29,3 +29,4 @@ playerctl
 blueman
 less
 ripgrep
+helium-browser-bin
