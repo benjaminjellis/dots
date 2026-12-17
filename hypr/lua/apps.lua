@@ -4,9 +4,8 @@ local is_thopter = host.is_thopter()
 return {
 	main_mod = "SUPER",
 	terminal = "ghostty",
-	browser = "zen-browser",
-	personal_browser = 'zen-browser -P "Personal"',
-	work_browser = 'zen-browser -P "Work"',
+	personal_browser = 'helium-browser --profile-directory="Personal"',
+	work_browser = 'helium-browser --profile-directory="Work"',
 	launcher = "hyprlauncher",
 	file_manager = "io.elementary.files",
 	bluetooth_manager = "blueman-manager",
@@ -30,6 +29,6 @@ return {
 		"hyprsunset",
 		"fcitx5 -d",
 		"systemctl --user start hyprpolkitagent",
-		is_thopter and "swaync" or nil,
+		(is_thopter or host.is_host("axlotl")) and "swaync" or nil,
 	},
 }
