@@ -1,9 +1,14 @@
+local host = require("lua.utils")
+
 local function bind_exec(keys, command, opts)
 	hl.bind(keys, hl.dsp.exec_cmd(command), opts)
 end
 
 return function(apps)
 	local main_mod = apps.main_mod
+	local is_thopter = host.is_thopter()
+	local is_arm64 = host.is_arm64()
+
 	-- system binds
 	hl.bind(main_mod .. " + SHIFT + W", hl.dsp.window.close())
 	hl.bind(main_mod .. " + E", hl.dsp.exit())
@@ -12,7 +17,7 @@ return function(apps)
 	bind_exec(main_mod .. "+ CONTROL + Q", apps.lock)
 	bind_exec(main_mod .. " + CONTROL + L", apps.lock)
 	bind_exec("XF86PowerOff", apps.lock)
-	if apps.is_neo then
+	if is_thopter then
 		local lid_switch = "Apple SMC power/lid events"
 		bind_exec("switch:on:" .. lid_switch, "omarchy-system-lid-close", { locked = true })
 		bind_exec("switch:off:" .. lid_switch, "omarchy-hyprland-monitor-clamshell", { locked = true })
@@ -42,12 +47,12 @@ return function(apps)
 	local bar_brightness = 'quickshell ipc -p "$HOME/.config/hypr/bar" call barBrightness step '
 	bind_exec(
 		"XF86MonBrightnessUp",
-		apps.is_neo and (bar_brightness .. "10 || brightnessctl s 10%+") or "brightnessctl s 10%+",
+		is_thopter and (bar_brightness .. "10 || brightnessctl s 10%+") or "brightnessctl s 10%+",
 		{ locked = true, repeating = true }
 	)
 	bind_exec(
 		"XF86MonBrightnessDown",
-		apps.is_neo and (bar_brightness .. "-10 || brightnessctl s 10%-") or "brightnessctl s 10%-",
+		is_thopter and (bar_brightness .. "-10 || brightnessctl s 10%-") or "brightnessctl s 10%-",
 		{ locked = true, repeating = true }
 	)
 
@@ -64,7 +69,7 @@ return function(apps)
 	bind_exec(main_mod .. " + space", apps.launcher)
 	bind_exec(main_mod .. " + F", apps.file_manager)
 	hl.bind(main_mod .. " + S", function()
-		local spotify = apps.is_neo and hl.get_window("class:^chrome-open[.]spotify[.]com__-Default$")
+		local spotify = is_arm64 and hl.get_window("class:^chrome-open[.]spotify[.]com__-Default$")
 		if spotify then
 			hl.dispatch(hl.dsp.focus({ window = "address:" .. spotify.address }))
 		else
@@ -79,6 +84,8 @@ return function(apps)
 	bind_exec(main_mod .. "+ CONTROL + Space", apps.ime_toggle)
 	bind_exec(main_mod .. " + SHIFT + S", apps.screenshot_region)
 	bind_exec(main_mod .. " + SHIFT + R", apps.screen_record)
-	bind_exec(main_mod .. "+ P", apps.neg_py)
+	if not is_arm64 then
+		bind_exec(main_mod .. "+ P", apps.neg_py)
+	end
 	bind_exec(main_mod .. " + SHIFT + Print", apps.screenshot_output)
 end
