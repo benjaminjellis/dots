@@ -74,7 +74,7 @@ BarItem {
         onVisibleChanged: { if (visible) weather.refresh() }
 
         component Line: Text {
-            font.family: "JetBrainsMono Nerd Font"
+            font.family: "Liga SFMono Nerd Font"
             font.pixelSize: 14
             color: "#f4e8dc"
         }

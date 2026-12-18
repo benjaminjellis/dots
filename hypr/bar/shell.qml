@@ -207,7 +207,7 @@ ShellRoot {
                     totalGiB: stats.totalGiB
                     audioNode: Pipewire.defaultAudioSink
                     bluetoothAudio: root.bluetoothAudio
-                    power: batteryButton.visible ? batteryButton.percent : -1
+                    power: (root.battery?.isPresent ?? false) ? batteryButton.percent : -1
                     sourceLabel: UPower.onBattery ? "内部電源" : "外部電源"
                     duration: {
                         const minutes = Math.ceil(batteryButton.remainingSeconds / 60)
@@ -259,7 +259,7 @@ ShellRoot {
                 BarItem {
                     height: parent.height
                     icon: ""
-                    text: bar.width > 1150 ? "NERV ◢◤ 中央制御" : "NERV"
+                    text: ""
                     foreground: root.amber
                     onClicked: Quickshell.execDetached(["hyprlauncher"])
                 }

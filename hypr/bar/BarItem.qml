@@ -30,7 +30,8 @@ Rectangle {
             text: item.icon
             textFormat: Text.PlainText
             color: label.color
-            font.family: "JetBrainsMono Nerd Font"
+            font.family: "Liga SFMono Nerd Font"
+            font.weight: Font.DemiBold
             font.pixelSize: label.font.pixelSize
         }
 
@@ -40,9 +41,9 @@ Rectangle {
             visible: text !== ""
             textFormat: Text.PlainText
             color: item.selected ? "#060405" : item.foreground
-            font.family: "JetBrainsMono Nerd Font"
+            font.family: "Liga SFMono Nerd Font"
             font.pixelSize: 14
-            font.bold: true
+            font.weight: Font.DemiBold
         }
     }
 

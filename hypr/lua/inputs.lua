@@ -31,7 +31,7 @@ return function()
 		kb_layout = "us",
 	})
 
-	-- neo built in input devices
+	-- Built-in input devices on thopter
 	if require("lua.utils").is_thopter() then
 		hl.device({
 			name = "apple-mtp-keyboard",
