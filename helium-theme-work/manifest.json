@@ -1,0 +1,73 @@
+{
+  "manifest_version": 3,
+  "name": "Dots Work Orange",
+  "version": "1.2.0",
+  "description": "",
+  "theme": {
+    "colors": {
+      "frame": [
+        106,
+        45,
+        10
+      ],
+      "frame_inactive": [
+        84,
+        39,
+        15
+      ],
+      "toolbar": [
+        240,
+        135,
+        36
+      ],
+      "tab_text": [
+        5,
+        20,
+        17
+      ],
+      "tab_background_text": [
+        255,
+        224,
+        186
+      ],
+      "bookmark_text": [
+        5,
+        20,
+        17
+      ],
+      "toolbar_button_icon": [
+        5,
+        20,
+        17
+      ],
+      "omnibox_background": [
+        5,
+        20,
+        17
+      ],
+      "omnibox_text": [
+        255,
+        224,
+        186
+      ],
+      "ntp_background": [
+        6,
+        38,
+        37
+      ],
+      "ntp_text": [
+        208,
+        184,
+        146
+      ],
+      "ntp_link": [
+        240,
+        135,
+        36
+      ]
+    },
+    "images": {
+      "theme_toolbar": "toolbar.png"
+    }
+  }
+}

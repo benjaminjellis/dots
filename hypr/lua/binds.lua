@@ -27,16 +27,15 @@ return function(apps)
 
 	-- system binds
 	hl.bind(main_mod .. " + SHIFT + W", hl.dsp.window.close())
-	hl.bind(main_mod .. " + E", hl.dsp.exit())
+	hl.bind(main_mod .. " + SHIFT + L", hl.dsp.exit())
 	hl.bind(main_mod .. " + Tab", hl.dsp.window.cycle_next())
 	hl.bind(main_mod .. " + SHIFT + Tab", hl.dsp.window.cycle_next({ prev = true }))
-	bind_exec(main_mod .. "+ CONTROL + Q", apps.lock)
-	bind_exec(main_mod .. " + CONTROL + L", apps.lock)
-	bind_exec("XF86PowerOff", apps.lock)
+	hl.bind(main_mod .. "+ CONTROL + Q", apps.lock)
+	hl.bind("XF86PowerOff", apps.lock)
 	if apps.is_thopter then
 		local lid_switch = "Apple SMC power/lid events"
-		bind_exec("switch:on:" .. lid_switch, "omarchy-system-lid-close", { locked = true })
-		bind_exec("switch:off:" .. lid_switch, "omarchy-hyprland-monitor-clamshell", { locked = true })
+		hl.bind("switch:on:" .. lid_switch, apps.lock, { locked = true })
+		hl.bind("switch:off:" .. lid_switch, apps.lock, { locked = true })
 	end
 	hl.bind(main_mod .. " + H", hl.dsp.focus({ direction = "l" }))
 	hl.bind(main_mod .. " + J", hl.dsp.focus({ direction = "d" }))
@@ -56,9 +55,17 @@ return function(apps)
 	hl.bind(main_mod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
 	hl.bind(main_mod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
-	bind_exec("XF86AudioRaiseVolume", "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+", { locked = true, repeating = true })
+	local volume_up = [[
+        sink=@DEFAULT_AUDIO_SINK@
+        if wpctl get-volume "$sink" | grep -q MUTED; then
+            wpctl set-volume "$sink" 5% && wpctl set-mute "$sink" 0
+        else
+            wpctl set-volume -l 1.0 "$sink" 5%+
+        fi
+    ]]
+	bind_exec("XF86AudioRaiseVolume", volume_up, { locked = true, repeating = true })
 	bind_exec("XF86AudioLowerVolume", "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-", { locked = true, repeating = true })
-	bind_exec("XF86AudioMute", "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle", { locked = true, repeating = true })
+	bind_exec("XF86AudioMute", "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle", { locked = true })
 	bind_exec("XF86AudioMicMute", "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle", { locked = true, repeating = true })
 	local bar_brightness = 'quickshell ipc -p "$HOME/.config/hypr/bar" call barBrightness step '
 	bind_exec(
@@ -81,7 +88,7 @@ return function(apps)
 	bind_exec(main_mod .. " + T", apps.terminal)
 	bind_exec(main_mod .. " + O", apps.bluetooth_manager)
 	bind_exec(main_mod .. " + B", apps.personal_browser)
-	bind_exec(main_mod .. "+ SHIFT + B", apps.work_browser)
+	bind_exec(main_mod .. " + SHIFT + B", apps.work_browser)
 	bind_exec(main_mod .. " + space", apps.launcher)
 	bind_exec(main_mod .. " + F", apps.file_manager)
 	if apps.is_arm64 then

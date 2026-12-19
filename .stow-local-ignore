@@ -18,3 +18,9 @@ _darcs
 
 # Repository metadata must never be linked into ~/.config.
 \.jj
+
+^/setup\.sh$
+^/\.agents$
+^/\.aws$
+^/\.codex$
+^/(paru-)?packages\.txt$

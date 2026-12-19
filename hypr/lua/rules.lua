@@ -6,19 +6,10 @@ return function()
 	})
 
 	hl.window_rule({
-		name = "helium-fullscreen-idle-inhibit",
+		name = "helium-browser",
 		match = { class = "^[Hh]elium$" },
+		focus_on_activate = true,
 		idle_inhibit = "fullscreen",
-	})
-
-	hl.window_rule({
-		name = "helium-picture-in-picture",
-		match = {
-			class = "^[Hh]elium$",
-			title = "^[Pp]icture.in.[Pp]icture$",
-		},
-		float = true,
-		pin = true,
 	})
 
 	hl.window_rule({

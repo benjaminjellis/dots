@@ -3,6 +3,7 @@ import QtQuick
 
 Rectangle {
     id: desktop
+    property bool stealth: false
     color: "#000000"
     property string linkType: "unknown"
     property int wifiStrength: -1
@@ -61,6 +62,7 @@ Rectangle {
     }
 
     Item {
+        visible: !desktop.stealth
         width: 1600
         height: 900
         anchors.centerIn: parent

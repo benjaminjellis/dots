@@ -4,7 +4,7 @@ import Quickshell.Io
 
 BarItem {
     id: weather
-    text: "天気"
+    text: "\udb86\udcf6"
     foreground: "#f4e8dc"
     selected: details.visible
     property var report: null

@@ -1,0 +1,76 @@
+# Match Ghostty. Orange tracks focus, cyan marks multi-file selections.
+[app]
+overall = { fg = "#d0b892", bg = "#062625" }
+
+[mgr]
+cwd = { fg = "#f08724", bold = true }
+border_style = { fg = "#32605a" }
+find_keyword = { fg = "#e6db74", bold = true, underline = true }
+find_position = { fg = "#f08724", bold = true }
+symlink_target = { fg = "#83c092", italic = true }
+marker_selected = { fg = "#66d9ef", bg = "#66d9ef" }
+marker_marked = { fg = "#a1efe4", bg = "#a1efe4" }
+marker_copied = { fg = "#8cde94", bg = "#8cde94" }
+marker_cut = { fg = "#f92672", bg = "#f92672" }
+count_selected = { fg = "#051411", bg = "#66d9ef" }
+count_copied = { fg = "#051411", bg = "#8cde94" }
+count_cut = { fg = "#051411", bg = "#f92672" }
+
+[indicator]
+parent = { fg = "#f4e8dc", bg = "#214338" }
+current = { fg = "#051411", bg = "#f08724", bold = true }
+preview = { fg = "#f08724", underline = true }
+
+[tabs]
+active = { fg = "#051411", bg = "#f08724", bold = true }
+inactive = { fg = "#d0b892", bg = "#0b3335" }
+
+[mode]
+normal_main = { fg = "#051411", bg = "#f08724", bold = true }
+normal_alt = { fg = "#f08724", bg = "#0b3335" }
+select_main = { fg = "#051411", bg = "#66d9ef", bold = true }
+select_alt = { fg = "#66d9ef", bg = "#0b3335" }
+unset_main = { fg = "#051411", bg = "#f92672", bold = true }
+unset_alt = { fg = "#f92672", bg = "#0b3335" }
+
+[status]
+overall = { fg = "#d0b892", bg = "#051411" }
+perm_sep = { fg = "#7a8478" }
+perm_type = { fg = "#a1efe4" }
+perm_read = { fg = "#e6db74" }
+perm_write = { fg = "#f08724" }
+perm_exec = { fg = "#8cde94" }
+progress_normal = { fg = "#8cde94", bg = "#0b3335" }
+progress_error = { fg = "#f92672", bg = "#051411" }
+
+[which]
+border = { fg = "#f08724" }
+cand = { fg = "#a1efe4", bold = true }
+desc = { fg = "#d0b892" }
+
+[confirm]
+border = { fg = "#f08724" }
+title = { fg = "#f08724", bold = true }
+
+[input]
+border = { fg = "#f08724" }
+title = { fg = "#f08724" }
+selected = { fg = "#051411", bg = "#66d9ef" }
+
+[pick]
+border = { fg = "#f08724" }
+active = { fg = "#051411", bg = "#f08724", bold = true }
+
+[help]
+hovered = { fg = "#051411", bg = "#f08724", bold = true }
+
+[filetype]
+rules = [
+    { url = "*", is = "orphan", fg = "#f92672", bold = true },
+    { url = "*/", fg = "#a1efe4", bold = true },
+    { url = "*", is = "exec", fg = "#8cde94" },
+    { mime = "**/image/*", fg = "#e6db74" },
+    { mime = "**/{audio,video}/*", fg = "#ae81ff" },
+    { mime = "**/application/{zip,rar,7z*,tar,gzip,xz,zstd,bzip*}", fg = "#66d9ef" },
+    { url = "*", fg = "#d0b892" },
+]
