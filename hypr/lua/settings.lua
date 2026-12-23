@@ -1,4 +1,6 @@
 return function()
+	hl.layer_rule({ match = { namespace = "^quickshell-bar$" }, blur = true, ignore_alpha = 0.3 })
+
 	hl.env("GDK_SCALE", "1.5")
 	hl.env("XCURSOR_SIZE", "24")
 	hl.env("HYPRCURSOR_SIZE", "24")

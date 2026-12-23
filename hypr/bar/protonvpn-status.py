@@ -1,11 +1,10 @@
-#!/usr/bin/env python3
 """Report the Proton app's NetworkManager tunnel state."""
 
 import json
 import os
-from pathlib import Path
 import re
 import subprocess
+from pathlib import Path
 
 
 def server_country(server):
@@ -27,7 +26,7 @@ def server_country(server):
         return code
 
 
-def status():
+def status() -> dict:
     try:
         result = subprocess.run(
             [

@@ -5,8 +5,8 @@ import Quickshell.Io
 BarItem {
     id: weather
     text: "\udb86\udcf6"
-    foreground: "#f4e8dc"
-    selected: details.visible
+    foreground: "#d0b892"
+    selected: details.expanded
     property var report: null
     property double fetchedAt: 0
     property bool failed: false
@@ -31,7 +31,7 @@ BarItem {
     }
 
     onClicked: button => {
-        if (button === Qt.LeftButton) details.visible = !details.visible
+        if (button === Qt.LeftButton) details.expanded = !details.expanded
     }
 
     Process {
@@ -53,9 +53,8 @@ BarItem {
                     const wind = Math.round(now.wind_speed_10m / 1.609344)
                     weather.report = {
                         time: now.time.slice(11, 16),
-                        summary: temp + "°C  " + weather.condition(code),
-                        range: "Feels " + feels + "°   ↑ " + high + "°   ↓ " + low + "°",
-                        forecast: "Precip " + rain + "%   Wind " + wind + " mph"
+                        temp, feels, high, low, rain, wind,
+                        condition: weather.condition(code)
                     }
                     weather.fetchedAt = Date.now()
                 } catch (error) {
@@ -65,43 +64,54 @@ BarItem {
         }
     }
 
-    PopupWindow {
+    BarPopup {
         id: details
         anchor.item: weather
-        implicitWidth: 288
-        implicitHeight: content.implicitHeight + 28
-        color: "#0b0607"
-        onVisibleChanged: { if (visible) weather.refresh() }
+        heading: "ロンドン  /  LONDON"
+        detail: weather.report?.time ?? ""
+        onExpandedChanged: { if (expanded) weather.refresh() }
 
-        component Line: Text {
-            font.family: "Liga SFMono Nerd Font"
-            font.pixelSize: 14
-            color: "#f4e8dc"
-        }
-
-        Column {
-            id: content
-            x: 16
-            y: 14
-            spacing: 7
-            Line {
-                color: "#f4e8dc"
-                text: "ロンドン  //  LONDON   " + (weather.report?.time ?? "")
+        body: Column {
+            spacing: 10
+            Row {
+                visible: !!weather.report
+                spacing: 16
+                PopupLabel {
+                    font { pixelSize: 34; bold: true }
+                    text: (weather.report?.temp ?? 0) + "°C"
+                }
+                Column {
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 3
+                    PopupLabel { text: weather.report?.condition ?? ""; color: "#f08724" }
+                    PopupLabel { text: "Feels like " + (weather.report?.feels ?? 0) + "°"; font.pixelSize: 12 }
+                }
             }
-            Line {
-                font.pixelSize: 19
-                font.bold: true
-                color: "#f08724"
-                text: weather.report?.summary ?? (weather.failed ? "Unavailable" : "Loading…")
+            PopupLabel {
+                visible: !weather.report
+                text: weather.failed ? "Weather unavailable" : "Loading…"
             }
-            Line { visible: !!weather.report; text: weather.report?.range ?? "" }
-            Line { visible: !!weather.report; text: weather.report?.forecast ?? "" }
-            Line {
+            PopupLabel {
+                visible: !!weather.report
+                text: "↑ " + weather.report?.high + "°   ↓ " + weather.report?.low + "°    Wind " + weather.report?.wind + " mph"
+            }
+            PopupMeter {
+                visible: !!weather.report
+                fraction: details.progress * (weather.report?.rain ?? 0) / 100
+            }
+            Row {
+                visible: !!weather.report
+                spacing: 20
+                PopupLabel { text: "Precip " + weather.report?.rain + "%"; font.pixelSize: 12 }
+                PopupLabel { text: "Open-Meteo"; font.pixelSize: 12; color: "#a79784" }
+            }
+            PopupLabel {
+                visible: weather.failed
                 font.pixelSize: 12
-                color: weather.failed ? "#ff6654" : "#9a918a"
-                text: weather.failed ? "Update failed · Reopen to retry" : "Open-Meteo"
+                color: "#ff6654"
+                text: "Update failed · Reopen to retry"
             }
         }
-        MouseArea { anchors.fill: parent; onClicked: details.visible = false }
+        MouseArea { anchors.fill: parent; onClicked: details.expanded = false }
     }
 }
