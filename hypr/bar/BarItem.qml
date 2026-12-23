@@ -1,12 +1,13 @@
 import QtQuick
 
 Rectangle {
-    id: item
+    id: control
     property alias text: label.text
     property string icon: ""
     property color foreground: "#f4e8dc"
     property color highlight: "#f08724"
     property bool selected: false
+    property real level: -1
     property int minimumWidth: 0
     property int padding: 6
     property alias hovered: pointer.containsMouse
@@ -14,7 +15,8 @@ Rectangle {
     signal scrolled(int delta)
 
     implicitWidth: Math.max(minimumWidth, Math.ceil(content.implicitWidth) + 2 * padding)
-    color: selected ? highlight : hovered ? "#43240e" : "transparent"
+    radius: 4
+    color: selected ? highlight : hovered ? "#282828" : "transparent"
     Behavior on color { ColorAnimation { duration: 110 } }
 
     Row {
@@ -27,9 +29,9 @@ Rectangle {
             width: Math.max(20, implicitWidth)
             horizontalAlignment: Text.AlignHCenter
             visible: text !== ""
-            text: item.icon
+            text: control.icon
             textFormat: Text.PlainText
-            color: label.color
+            color: control.level >= 0 && !control.selected ? control.highlight : label.color
             font.family: "Liga SFMono Nerd Font"
             font.weight: Font.DemiBold
             font.pixelSize: label.font.pixelSize
@@ -40,10 +42,29 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             visible: text !== ""
             textFormat: Text.PlainText
-            color: item.selected ? "#060405" : item.foreground
+            color: control.selected ? "#000000" : control.foreground
             font.family: "Liga SFMono Nerd Font"
             font.pixelSize: 14
             font.weight: Font.DemiBold
+        }
+    }
+
+    Row {
+        id: meter
+        visible: control.level >= 0 && !control.selected
+        anchors { bottom: parent.bottom; horizontalCenter: parent.horizontalCenter }
+        spacing: 1
+        readonly property int steps: 20
+        readonly property int filled: control.level > 0 ? Math.max(1, Math.round(control.level * steps)) : 0
+
+        Repeater {
+            model: meter.visible ? meter.steps : 0
+            Slant {
+                required property int index
+                width: 2; height: 4
+                color: index < meter.filled ? control.highlight : "#414141"
+                Behavior on color { ColorAnimation { duration: 95 } }
+            }
         }
     }
 
@@ -52,7 +73,7 @@ Rectangle {
         anchors.fill: parent
         hoverEnabled: true
         acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
-        onClicked: mouse => item.clicked(mouse.button)
-        onWheel: wheel => item.scrolled(wheel.angleDelta.y)
+        onClicked: mouse => control.clicked(mouse.button)
+        onWheel: wheel => control.scrolled(wheel.angleDelta.y)
     }
 }

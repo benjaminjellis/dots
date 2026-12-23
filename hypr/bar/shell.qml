@@ -19,6 +19,16 @@ ShellRoot {
 
     readonly property color amber: "#f08724"
     readonly property color ivory: "#f4e8dc"
+    component Divider: Item {
+        width: 9
+        height: parent.height
+        Rectangle {
+            anchors.centerIn: parent
+            width: 1; height: 14; rotation: 18
+            color: "#565656"
+        }
+    }
+
     property var vpn: ({})
     property string linkType: "unknown"
     property int wifiStrength: -1
@@ -188,7 +198,7 @@ ShellRoot {
             anchors { top: true; left: true; right: true }
             implicitHeight: 32
             WlrLayershell.namespace: "quickshell-bar"
-            color: "#0b0607"
+            color: "#000000"
 
             PanelWindow {
                 screen: bar.screen
@@ -197,7 +207,7 @@ ShellRoot {
                 WlrLayershell.namespace: "geofront"
                 WlrLayershell.layer: WlrLayer.Bottom
                 mask: Region {}
-                color: "#060405"
+                color: "#000000"
                 Geofront {
                     stealth: root.stealth
                     anchors.fill: parent
@@ -236,7 +246,7 @@ ShellRoot {
                 WlrLayershell.namespace: "quickshell-eva-osd"
                 WlrLayershell.layer: WlrLayer.Overlay
                 mask: Region {}
-                color: "#0b0607"
+                color: "#080808"
                 Rectangle { anchors.fill: parent; color: "transparent"; border.color: "#f08724" }
                 Text {
                     x: 16; y: 10
@@ -251,7 +261,7 @@ ShellRoot {
                         Rectangle {
                             required property int index
                             width: 9; height: 21
-                            color: index < Math.round(root.overlayPercent*24/100) ? root.amber : "#29160b"
+                            color: index < Math.round(root.overlayPercent*24/100) ? root.amber : "#292929"
                         }
                     }
                 }
@@ -259,10 +269,53 @@ ShellRoot {
 
             IdleInhibitor { window: bar; enabled: root.keepAwake }
 
-            Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: "#43240e" }
+            Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: "#303030" }
+
+            Row {
+                id: calendar
+                readonly property real available: rightItems.x - leftItems.x - leftItems.width - 24
+                readonly property bool spacious: bar.width > 1150 && available > 275
+                x: Math.round(Math.max(leftItems.x + leftItems.width + 12,
+                    Math.min((bar.width - width) / 2, rightItems.x - width - 12)))
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 12
+                Stripes { visible: calendar.spacious; anchors.verticalCenter: parent.verticalCenter }
+                Text {
+                    visible: calendar.spacious
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: root.today
+                    font { family: "Liga SFMono Nerd Font"; pixelSize: 13; weight: Font.DemiBold }
+                    color: root.ivory
+                }
+                Item {
+                    width: 86; height: 24
+                    Slant { anchors.fill: parent; color: "#242424" }
+                    Text {
+                        anchors.centerIn: parent
+                        text: Qt.formatTime(clock.date, "HH:mm")
+                        font { family: "Liga SFMono Nerd Font"; pixelSize: 17; bold: true; letterSpacing: 1 }
+                        color: root.ivory
+                    }
+                }
+                Stripes { visible: calendar.spacious; anchors.verticalCenter: parent.verticalCenter; layoutDirection: Qt.RightToLeft }
+            }
+
+            Rectangle {
+                x: calendar.x + calendar.width + 18
+                width: Math.max(0, rightItems.x - x - 18)
+                visible: width > 48
+                anchors.verticalCenter: parent.verticalCenter
+                height: 1
+                color: "#292929"
+                Rectangle {
+                    width: Math.min(40, parent.width / 4); height: 1
+                    color: "#986334"
+                }
+            }
+
             Row {
                 id: leftItems
-                anchors { left: parent.left; leftMargin: 4; top: parent.top; bottom: parent.bottom; topMargin: 2; bottomMargin: 2 }
+                anchors { left: parent.left; leftMargin: 8; top: parent.top; bottom: parent.bottom; topMargin: 4; bottomMargin: 4 }
 
                 BarItem {
                     height: parent.height
@@ -272,20 +325,39 @@ ShellRoot {
                     selected: root.stealth
                     onClicked: root.stealth = !root.stealth
                 }
-                Item { width: 10; height: 1 }
-                Repeater {
-                    model: root.workspaces
-                    BarItem {
-                        required property int modelData
-                        height: parent.height
-                        minimumWidth: bar.width < 1150 ? 24 : 36
-                        text: root.workspaceIcons[modelData] || String(modelData)
-                        foreground: root.ivory
-                        highlight: root.amber
-                        selected: Hyprland.monitorFor(bar.screen)?.activeWorkspace?.id === modelData
-                        onClicked: Hyprland.dispatch('hl.dsp.focus({ workspace = "' + modelData + '" })')
-                        onScrolled: delta => {
-                            if (delta) Hyprland.dispatch('hl.dsp.focus({ workspace = "' + (delta > 0 ? "e+1" : "e-1") + '" })')
+                Divider {}
+                Item { width: 5; height: 1 }
+                Item {
+                    id: rail
+                    readonly property int step: bar.width < 1150 ? 27 : 37
+                    readonly property int active: root.workspaces.indexOf(Hyprland.monitorFor(bar.screen)?.activeWorkspace?.id ?? -1)
+                    width: step * root.workspaces.length
+                    height: parent.height
+                    Slant { anchors.fill: parent; color: "#191919" }
+                    Slant {
+                        visible: rail.active >= 0
+                        width: rail.step; height: parent.height
+                        x: rail.step * rail.active
+                        color: root.amber
+                        Behavior on x { NumberAnimation { duration: 155; easing.type: Easing.OutCubic } }
+                    }
+                    Repeater {
+                        model: root.workspaces
+                        BarItem {
+                            required property int index
+                            required property int modelData
+                            x: index * rail.step
+                            width: rail.step
+                            height: rail.height
+                            text: root.workspaceIcons[modelData] || String(modelData)
+                            color: "transparent"
+                            foreground: index === rail.active ? "#000000" : hovered ? root.amber
+                                : Hyprland.workspaces.values.some(w => w.id === modelData && w.toplevels.values.length > 0)
+                                    ? root.ivory : "#898989"
+                            onClicked: Hyprland.dispatch('hl.dsp.focus({ workspace = "' + modelData + '" })')
+                            onScrolled: delta => {
+                                if (delta) Hyprland.dispatch('hl.dsp.focus({ workspace = "' + (delta > 0 ? "e+1" : "e-1") + '" })')
+                            }
                         }
                     }
                 }
@@ -293,15 +365,15 @@ ShellRoot {
 
             Row {
                 id: rightItems
-                anchors { right: parent.right; rightMargin: 4; top: parent.top; bottom: parent.bottom; topMargin: 2; bottomMargin: 2 }
+                anchors { right: parent.right; rightMargin: 8; top: parent.top; bottom: parent.bottom; topMargin: 3; bottomMargin: 3 }
                 spacing: 4
 
                 Rectangle {
                     height: parent.height
                     width: tray.implicitWidth + 10
                     visible: tray.implicitWidth > 0
-                    color: "#12090a"
-                    border.color: "#43240e"
+                    radius: 4
+                    color: "#1c1c1c"
 
                     Row {
                         id: tray
@@ -366,7 +438,7 @@ ShellRoot {
                         visible: networkButton.hovered && !networkHover.running
                         implicitWidth: networkInfo.implicitWidth
                         implicitHeight: networkInfo.implicitHeight
-                        color: "#12090a"
+                        color: "#101010"
 
                         BarItem {
                             id: networkInfo
@@ -387,8 +459,10 @@ ShellRoot {
                         else if (button === Qt.RightButton) root.toggleBluetooth()
                     }
                 }
+                Divider {}
                 BarItem {
-                    foreground: root.amber
+                    foreground: root.ivory
+                    level: root.audio?.volume ?? 0
                     id: volumeButton
                     height: parent.height
                     visible: !!root.audio
@@ -414,7 +488,7 @@ ShellRoot {
                         anchor.item: volumeButton
                         implicitWidth: outputRows.implicitWidth + 8
                         implicitHeight: outputRows.implicitHeight + 8
-                        color: "#12090a"
+                        color: "#101010"
 
                         Column {
                             id: outputRows
@@ -442,7 +516,8 @@ ShellRoot {
                 }
                 BarItem {
                     height: parent.height
-                    foreground: root.amber
+                    foreground: root.ivory
+                    level: percent / 100
                     visible: root.showBrightness && !!root.brightness
                     readonly property int percent: parseInt(root.brightness, 10) || 0
                     icon: percent < 33 ? "󰃞" : percent < 67 ? "󰃟" : "󰃠"
@@ -456,6 +531,7 @@ ShellRoot {
                     selected: root.keepAwake
                     onClicked: root.keepAwake = !root.keepAwake
                 }
+                Divider {}
                 BatteryItem {
                     id: batteryButton
                     height: parent.height
@@ -465,11 +541,6 @@ ShellRoot {
                     onTogglePercentage: root.showBatteryPercent = !root.showBatteryPercent
                 }
                 WeatherItem { height: parent.height }
-                BarItem {
-                    height: parent.height
-                    foreground: root.amber
-                    text: (bar.width > 1150 ? root.today + " " : "") + Qt.formatTime(clock.date, "HH:mm")
-                }
                 BarItem {
                     height: parent.height
                     foreground: root.ivory
