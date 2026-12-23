@@ -23,12 +23,12 @@ fcitx5-gtk
 fcitx5-mozc
 fcitx5-qt
 rustup
+rust-analyzer
 git
 jujutsu
 wireplumber
 brightnessctl
 playerctl
-blueman
 bluetui
 less
 ripgrep
