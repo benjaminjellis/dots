@@ -11,6 +11,12 @@ import Quickshell.Wayland
 
 ShellRoot {
     id: root
+
+    Connections {
+        target: Quickshell
+        function onReloadCompleted() { Quickshell.inhibitReloadPopup() }
+    }
+
     readonly property color amber: "#f08724"
     readonly property color ivory: "#f4e8dc"
     property var vpn: ({})
@@ -26,6 +32,7 @@ ShellRoot {
     property string overlayScreen: ""
     readonly property bool showBrightness: Quickshell.env("DOTS_BAR_BRIGHTNESS") === "1"
     property bool keepAwake: false
+    property bool stealth: false
     property bool showBatteryPercent: true
     readonly property var inputMethod: SystemTray.items.values.find(item => item.id.toLowerCase() === "fcitx") || null
     readonly property var battery: UPower.displayDevice
@@ -85,7 +92,7 @@ ShellRoot {
 
     function showVolume() {
         if (!audio) return
-        showOverlay(audio.muted ? "消音  //  MUTE" : "音量  //  AUDIO", audio.muted ? 0 : Math.round(audio.volume * 100))
+        showOverlay(audio.muted ? " //  MUTE" : "//  VOLUME", audio.muted ? 0 : Math.round(audio.volume * 100))
     }
 
     IpcHandler {
@@ -164,7 +171,7 @@ ShellRoot {
                 const percent = text.trim().split(",")[3]
                 if (/^\d+%$/.test(percent || "")) {
                     root.brightness = percent
-                    root.showOverlay("輝度  //  LIGHT", parseInt(percent, 10))
+                    root.showOverlay("//  brightness", parseInt(percent, 10))
                 }
             }
         }
@@ -192,6 +199,7 @@ ShellRoot {
                 mask: Region {}
                 color: "#060405"
                 Geofront {
+                    stealth: root.stealth
                     anchors.fill: parent
                     anchors.topMargin: bar.implicitHeight
                     linkType: root.linkType
@@ -261,7 +269,8 @@ ShellRoot {
                     icon: ""
                     text: ""
                     foreground: root.amber
-                    onClicked: Quickshell.execDetached(["hyprlauncher"])
+                    selected: root.stealth
+                    onClicked: root.stealth = !root.stealth
                 }
                 Item { width: 10; height: 1 }
                 Repeater {
@@ -332,20 +341,10 @@ ShellRoot {
                 }
                 BarItem {
                     height: parent.height
-                    foreground: root.ivory
-                    text: root.keepAwake ? "" : ""
-                    selected: root.keepAwake
-                    onClicked: root.keepAwake = !root.keepAwake
-                }
-                BarItem {
-                    height: parent.height
-                    visible: !!root.bluetoothAdapter
-                    foreground: root.bluetoothConnected ? "#5ee39b" : root.ivory
-                    text: !root.bluetoothAdapter?.enabled ? "󰂲" : root.bluetoothConnected ? "󰂱" : "󰂯"
-                    onClicked: button => {
-                        if (button === Qt.LeftButton) Quickshell.execDetached(["blueman-manager"])
-                        else if (button === Qt.RightButton) root.toggleBluetooth()
-                    }
+                    visible: !!root.vpn.text
+                    text: root.vpn.text || ""
+                    foreground: root.vpn.class === "connected" ? "#5ee39b" : "#ff6654"
+                    selected: root.vpn.class === "unknown"
                 }
                 BarItem {
                     id: networkButton
@@ -380,10 +379,13 @@ ShellRoot {
                 }
                 BarItem {
                     height: parent.height
-                    visible: !!root.vpn.text
-                    text: root.vpn.text || ""
-                    foreground: root.vpn.class === "connected" ? "#5ee39b" : "#ff6654"
-                    selected: root.vpn.class === "unknown"
+                    visible: !!root.bluetoothAdapter
+                    foreground: root.bluetoothConnected ? "#5ee39b" : root.ivory
+                    text: !root.bluetoothAdapter?.enabled ? "󰂲" : root.bluetoothConnected ? "󰂱" : "󰂯"
+                    onClicked: button => {
+                        if (button === Qt.LeftButton) Quickshell.execDetached(["blueman-manager"])
+                        else if (button === Qt.RightButton) root.toggleBluetooth()
+                    }
                 }
                 BarItem {
                     foreground: root.amber
@@ -398,8 +400,13 @@ ShellRoot {
                         else if (button === Qt.RightButton) audioPicker.visible = !audioPicker.visible
                     }
                     onScrolled: delta => {
-                        if (root.audio && delta)
+                        if (!root.audio || !delta) return
+                        if (root.audio.muted && delta > 0) {
+                            root.audio.volume = 0.05
+                            root.audio.muted = false
+                        } else {
                             root.audio.volume = Math.min(1, Math.max(0, root.audio.volume + Math.sign(delta) * 0.05))
+                        }
                     }
 
                     PopupWindow {
@@ -437,8 +444,17 @@ ShellRoot {
                     height: parent.height
                     foreground: root.amber
                     visible: root.showBrightness && !!root.brightness
-                    text: (bar.width > 1300 ? "輝度 " : "󰃠 ") + root.brightness
+                    readonly property int percent: parseInt(root.brightness, 10) || 0
+                    icon: percent < 33 ? "󰃞" : percent < 67 ? "󰃟" : "󰃠"
+                    text: root.brightness
                     onScrolled: delta => root.changeBrightness(Math.sign(delta) * 5)
+                }
+                BarItem {
+                    height: parent.height
+                    foreground: root.ivory
+                    text: root.keepAwake ? "" : ""
+                    selected: root.keepAwake
+                    onClicked: root.keepAwake = !root.keepAwake
                 }
                 BatteryItem {
                     id: batteryButton

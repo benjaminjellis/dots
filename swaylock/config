@@ -2,7 +2,6 @@
 image=/home/ben/.config/swaylock/assets/eva-lock.png
 scaling=fit
 color=051411
-ignore-empty-password
 indicator-idle-visible
 indicator-radius=65
 indicator-thickness=12

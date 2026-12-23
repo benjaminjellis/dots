@@ -1,35 +1,33 @@
-To create symlinks using stow (`sudo pacman -S stow`) run:
+## Setup
 
-```
-stow . -t ~/.config
-```
+Run `./setup.sh` as your normal user on x86_64 Arch or Arch Linux ARM
+(aarch64). Close Helium, including web apps, for the first run. No arguments
+or Omarchy installation are required.
 
-To install some basic deps (linux only)
+Setup checks installed packages, prefers configured Pacman repositories and
+uses Paru for missing packages outside those repositories. It builds Paru
+when needed. Review AUR builds for your architecture. Rust Analyzer comes
+from rustup. GNU Stow links the configs into `~/.config`. Resolve any
+conflicting files reported by Stow and rerun the script.
 
-```
-sudo pacman -S --needed - < packages.txt
-```
+- Super+B opens Personal. Super+Shift+B opens Work with an orange toolbar.
+  New profiles start with collapsed vertical tabs. The orange left edge
+  comes from `theme_toolbar`, which Helium also draws on the active tab.
+  Rerun setup after editing the theme files and restart Helium to refresh.
+  A managed `BrowserThemeColor` can prevent custom themes.
+- The file manager is Yazi. Super+O opens bluetui in Ghostty and falls back
+  to Blueman when bluetui is unavailable.
 
-then install paru (linux only)
+## Touch ID on thopter
 
-```
-sudo pacman -S --needed base-devel
-git clone https://aur.archlinux.org/paru.git
-cd paru
-makepkg -si
-```
+The current Aurora host uses the Apple SEP driver, libfprint-git, fprintd
+and aurora-touchid-rearm. Check `fprintd-list "$USER"` and
+`systemctl is-active aurora-touchid-rearm.socket` after migration.
+The current swaylock, sudo and polkit PAM files reference Omarchy’s lid
+helper. Do not copy them verbatim onto plain Arch. Setup leaves PAM,
+driver activation and fingerprint enrollment to the host.
 
-Once paru is installed then install some basic paru deps (linux only)
-
-```
-paru -S --needed - < paru-packages.txt
-```
-
-Japanese romaji input on Arch + Hyprland uses Fcitx5 with Mozc:
-
-```
-sudo pacman -S --needed fcitx5 fcitx5-configtool fcitx5-gtk fcitx5-mozc fcitx5-qt
-```
+## Japanese input
 
 This repo starts `fcitx5 -d` from Hyprland and sets the Fcitx environment
 variables in `hypr/lua/settings.lua`. After installing, restart Hyprland, run
@@ -49,33 +47,3 @@ that file from Mozc's dictionary tool:
 ```
 
 After importing, typing `ben`/`benn` in Mozc can convert directly to `ベン`.
-
-## widevine for helium
-
-For a fresh setup, allow Helium to install Widevine once, quit it fully,
-then run these commands once in Bash.
-
-```bash
-(
-  set -e
-  cd ~/.config/net.imput.helium
-  test -s /opt/WidevineCdm/chromium/_platform_specific/linux_arm64/libwidevinecdm.so
-  test ! -e WidevineCdm.before-system
-  mkdir -m 700 WidevineCdm.system
-  hint=WidevineCdm.system/latest-component-updated-widevine-cdm
-  printf '%s' '{"Path":"/opt/WidevineCdm/chromium"}' > "$hint"
-  chmod 400 "$hint"
-  chmod 500 WidevineCdm.system
-  mv -T WidevineCdm WidevineCdm.before-system
-  mv -T WidevineCdm.system WidevineCdm || mv -T WidevineCdm.before-system WidevineCdm
-)
-```
-
-To restore Helium's original copy, quit Helium and run
-
-```bash
-cd ~/.config/net.imput.helium &&
-  test -d WidevineCdm.before-system &&
-  mv -T WidevineCdm WidevineCdm.system &&
-  mv -T WidevineCdm.before-system WidevineCdm
-```

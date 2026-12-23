@@ -1,22 +1,73 @@
 {
   "manifest_version": 3,
   "name": "Dots Green",
-  "version": "1.0.0",
-  "description": "The dark green and cream palette from my dots.",
+  "version": "1.1.0",
+  "description": "",
   "theme": {
     "colors": {
-      "frame": [6, 38, 37],
-      "frame_inactive": [6, 38, 37],
-      "toolbar": [6, 38, 37],
-      "tab_text": [208, 184, 146],
-      "tab_background_text": [208, 184, 146],
-      "bookmark_text": [208, 184, 146],
-      "toolbar_button_icon": [208, 184, 146],
-      "omnibox_background": [11, 51, 53],
-      "omnibox_text": [208, 184, 146],
-      "ntp_background": [6, 38, 37],
-      "ntp_text": [208, 184, 146],
-      "ntp_link": [140, 222, 148]
+      "frame": [
+        5,
+        20,
+        17
+      ],
+      "frame_inactive": [
+        5,
+        20,
+        17
+      ],
+      "toolbar": [
+        6,
+        38,
+        37
+      ],
+      "tab_text": [
+        240,
+        135,
+        36
+      ],
+      "tab_background_text": [
+        208,
+        184,
+        146
+      ],
+      "bookmark_text": [
+        208,
+        184,
+        146
+      ],
+      "toolbar_button_icon": [
+        208,
+        184,
+        146
+      ],
+      "omnibox_background": [
+        11,
+        51,
+        53
+      ],
+      "omnibox_text": [
+        208,
+        184,
+        146
+      ],
+      "ntp_background": [
+        6,
+        38,
+        37
+      ],
+      "ntp_text": [
+        208,
+        184,
+        146
+      ],
+      "ntp_link": [
+        140,
+        222,
+        148
+      ]
+    },
+    "images": {
+      "theme_toolbar": "toolbar.png"
     }
   }
 }
