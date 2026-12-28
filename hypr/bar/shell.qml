@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Bluetooth
 import Quickshell.Io
 import Quickshell.Hyprland
+import Quickshell.Services.Mpris
 import Quickshell.Services.Pipewire
 import Quickshell.Services.SystemTray
 import Quickshell.Services.UPower
@@ -12,13 +13,22 @@ import Quickshell.Wayland
 ShellRoot {
     id: root
 
+    // Helium exposes all tabs as Chromium, so match the Spotify app window too.
+    readonly property MprisPlayer spotify: Mpris.players.values.find(player =>
+        player.identity.toLowerCase() === "spotify"
+        || player.dbusName.startsWith("org.mpris.MediaPlayer2.spotify")
+        || (/chromium|helium|chrome/i.test(player.dbusName) && player.trackTitle
+            && ToplevelManager.toplevels.values.some(window =>
+                window.appId.startsWith("chrome-open.spotify.com__")
+                && window.title.startsWith(player.trackTitle + " • ")))) ?? null
+
     Connections {
         target: Quickshell
         function onReloadCompleted() { Quickshell.inhibitReloadPopup() }
     }
 
     readonly property color amber: "#f08724"
-    readonly property color ivory: "#f4e8dc"
+    readonly property color ivory: "#d0b892"
     component Divider: Item {
         width: 9
         height: parent.height
@@ -42,7 +52,13 @@ ShellRoot {
     property string overlayScreen: ""
     readonly property bool showBrightness: Quickshell.env("DOTS_BAR_BRIGHTNESS") === "1"
     property bool keepAwake: false
-    property bool stealth: false
+    FileView {
+        id: hostnameFile
+        path: "/etc/hostname"
+        blockLoading: true
+    }
+    readonly property bool isThopter: hostnameFile.text().trim() === "thopter"
+    property bool stealth: isThopter
     property bool showBatteryPercent: true
     readonly property var inputMethod: SystemTray.items.values.find(item => item.id.toLowerCase() === "fcitx") || null
     readonly property var battery: UPower.displayDevice
@@ -59,7 +75,8 @@ ShellRoot {
     }
     readonly property var audioOutputs: Pipewire.nodes.values.filter(node => node.isSink && !node.isStream)
     readonly property var bluetoothAdapter: Bluetooth.defaultAdapter
-    readonly property bool bluetoothConnected: Bluetooth.devices.values.some(device => device.connected)
+    readonly property var connectedDevices: Bluetooth.devices.values.filter(device => device.connected)
+    readonly property bool bluetoothConnected: connectedDevices.length > 0
     readonly property var workspaces: {
         const ids = new Set([1, 2, 3, 4, 5])
         for (const workspace of Hyprland.workspaces.values)
@@ -73,11 +90,6 @@ ShellRoot {
     function refreshStatus() {
         vpnStatus.running = true
         networkStatus.running = true
-    }
-
-    function toggleBluetooth() {
-        if (bluetoothAdapter)
-            Quickshell.execDetached(["bluetoothctl", "power", bluetoothAdapter.enabled ? "off" : "on"])
     }
 
     function applyBrightnessStep() {
@@ -196,9 +208,11 @@ ShellRoot {
             required property var modelData
             screen: modelData
             anchors { top: true; left: true; right: true }
-            implicitHeight: 32
+            margins.top: 6
+            implicitHeight: 38
+            exclusiveZone: 34
             WlrLayershell.namespace: "quickshell-bar"
-            color: "#000000"
+            color: "transparent"
 
             PanelWindow {
                 screen: bar.screen
@@ -211,7 +225,6 @@ ShellRoot {
                 Geofront {
                     stealth: root.stealth
                     anchors.fill: parent
-                    anchors.topMargin: bar.implicitHeight
                     linkType: root.linkType
                     wifiStrength: root.wifiStrength
                     wifiSample: root.wifiSample
@@ -269,53 +282,112 @@ ShellRoot {
 
             IdleInhibitor { window: bar; enabled: root.keepAwake }
 
-            Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: "#303030" }
+            // Keep the shadow inside the layer without reserving extra desktop space.
+            Repeater {
+                model: [leftItems, music, calendar, rightItems]
+                Item {
+                    required property var modelData
+                    visible: modelData.visible
+                    readonly property int inset: modelData === music ? 0 : modelData === rightItems ? 10 : 15
+                    x: modelData.x - inset
+                    width: modelData.width + 2 * inset
+                    height: 34
+                    Repeater {
+                        model: 4
+                        Rectangle {
+                            required property int index
+                            x: -index
+                            y: 1
+                            width: parent.width + 2 * index
+                            height: parent.height + index
+                            radius: height / 2
+                            color: "#18000000"
+                        }
+                    }
+                }
+            }
+
+            Repeater {
+                model: [leftItems, calendar, rightItems]
+                Rectangle {
+                    id: capsule
+                    required property var modelData
+                    readonly property int inset: modelData === rightItems ? 10 : 15
+                    x: modelData.x - inset
+                    width: modelData.width + 2 * inset
+                    height: 34
+                    radius: height / 2
+                    gradient: Gradient {
+                        GradientStop { position: 0; color: "#d8211e1b" }
+                        GradientStop { position: 0.52; color: "#cf100f0e" }
+                        GradientStop { position: 1; color: "#ed070707" }
+                    }
+                    readonly property bool isClock: modelData === calendar
+                    border.color: isClock ? "#41494a" : "#544b41"
+                    Rectangle {
+                        anchors { top: parent.top; topMargin: 1; horizontalCenter: parent.horizontalCenter }
+                        width: parent.width - parent.height
+                        height: 1
+                        gradient: Gradient {
+                            orientation: Gradient.Horizontal
+                            GradientStop { position: 0; color: "transparent" }
+                            GradientStop { position: 0.5; color: capsule.isClock ? "#44dcecea" : "#55ffe2b6" }
+                            GradientStop { position: 1; color: "transparent" }
+                        }
+                    }
+                }
+            }
 
             Row {
                 id: calendar
-                readonly property real available: rightItems.x - leftItems.x - leftItems.width - 24
+                anchors.verticalCenterOffset: -2
+                readonly property real minX: music.visible ? music.x + music.width + 26 : leftItems.x + leftItems.width + 40
+                readonly property real available: rightItems.x - minX - 36
                 readonly property bool spacious: bar.width > 1150 && available > 275
-                x: Math.round(Math.max(leftItems.x + leftItems.width + 12,
-                    Math.min((bar.width - width) / 2, rightItems.x - width - 12)))
+                x: Math.round(Math.max(minX,
+                    Math.min((bar.width - width) / 2, rightItems.x - width - 36)))
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 12
-                Stripes { visible: calendar.spacious; anchors.verticalCenter: parent.verticalCenter }
                 Text {
                     visible: calendar.spacious
                     anchors.verticalCenter: parent.verticalCenter
                     text: root.today
                     font { family: "Liga SFMono Nerd Font"; pixelSize: 13; weight: Font.DemiBold }
-                    color: root.ivory
+                    color: "#a2aba9"
                 }
                 Item {
                     width: 86; height: 24
-                    Slant { anchors.fill: parent; color: "#242424" }
+                    Slant {
+                        anchors.fill: parent
+                        radius: 3
+                        border.color: "#394143"
+                        gradient: Gradient {
+                            GradientStop { position: 0; color: "#090e10" }
+                            GradientStop { position: 1; color: "#222a2c" }
+                        }
+                        Repeater {
+                            model: [6, 79]
+                            Rectangle {
+                                required property int modelData
+                                x: modelData
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: 1; height: 8
+                                color: "#758785"
+                            }
+                        }
+                    }
                     Text {
                         anchors.centerIn: parent
                         text: Qt.formatTime(clock.date, "HH:mm")
-                        font { family: "Liga SFMono Nerd Font"; pixelSize: 17; bold: true; letterSpacing: 1 }
-                        color: root.ivory
+                        font { family: "Liga SFMono Nerd Font"; pixelSize: 16; weight: Font.DemiBold; letterSpacing: 1 }
+                        color: "#c1cfcd"
                     }
-                }
-                Stripes { visible: calendar.spacious; anchors.verticalCenter: parent.verticalCenter; layoutDirection: Qt.RightToLeft }
-            }
-
-            Rectangle {
-                x: calendar.x + calendar.width + 18
-                width: Math.max(0, rightItems.x - x - 18)
-                visible: width > 48
-                anchors.verticalCenter: parent.verticalCenter
-                height: 1
-                color: "#292929"
-                Rectangle {
-                    width: Math.min(40, parent.width / 4); height: 1
-                    color: "#986334"
                 }
             }
 
             Row {
                 id: leftItems
-                anchors { left: parent.left; leftMargin: 8; top: parent.top; bottom: parent.bottom; topMargin: 4; bottomMargin: 4 }
+                anchors { left: parent.left; leftMargin: 25; top: parent.top; bottom: parent.bottom; topMargin: 5; bottomMargin: 9 }
 
                 BarItem {
                     height: parent.height
@@ -336,10 +408,18 @@ ShellRoot {
                     Slant { anchors.fill: parent; color: "#191919" }
                     Slant {
                         visible: rail.active >= 0
-                        width: rail.step; height: parent.height
-                        x: rail.step * rail.active
-                        color: root.amber
-                        Behavior on x { NumberAnimation { duration: 155; easing.type: Easing.OutCubic } }
+                        readonly property real targetX: rail.step * Math.max(0, rail.active)
+                        property real position: targetX
+                        Behavior on position { NumberAnimation { duration: 210; easing.type: Easing.OutCubic } }
+                        readonly property real stretch: Math.min(rail.step * 0.45, Math.abs(targetX - position) * 0.65)
+                        width: rail.step + stretch
+                        height: parent.height
+                        x: position - (targetX < position ? stretch : 0)
+                        radius: 2
+                        gradient: Gradient {
+                            GradientStop { position: 0; color: "#ffb362" }
+                            GradientStop { position: 1; color: root.amber }
+                        }
                     }
                     Repeater {
                         model: root.workspaces
@@ -363,9 +443,122 @@ ShellRoot {
                 }
             }
 
+            BarItem {
+                id: music
+                x: leftItems.x + leftItems.width + 26
+                readonly property real room: rightItems.x - x - 148
+                visible: root.spotify !== null && room >= 42
+                height: 34
+                padding: 11
+                radius: height / 2
+                property real glow: hovered ? 1 : 0
+                Behavior on glow { NumberAnimation { duration: 190; easing.type: Easing.OutCubic } }
+                gradient: Gradient {
+                    GradientStop { position: 0; color: Qt.tint("#112c24", Qt.rgba(0.17, 1, 0.62, 0.10 * music.glow)) }
+                    GradientStop { position: 0.55; color: Qt.tint("#0a1d18", Qt.rgba(0, 0.9, 0.48, 0.06 * music.glow)) }
+                    GradientStop { position: 1; color: "#041610" }
+                }
+                border.color: Qt.rgba(0.33, 1, 0.69, 0.22 + 0.18 * glow)
+                foreground: hovered ? "#abd4bd" : root.spotify?.isPlaying ? "#82bd9d" : "#79988a"
+                Behavior on foreground { ColorAnimation { duration: 150 } }
+
+                Rectangle {
+                    anchors { top: parent.top; topMargin: 1; horizontalCenter: parent.horizontalCenter }
+                    height: 1
+                    width: (parent.width - 12) * (0.44 + 0.48 * music.glow)
+                    gradient: Gradient {
+                        orientation: Gradient.Horizontal
+                        GradientStop { position: 0; color: "transparent" }
+                        GradientStop { position: 0.5; color: "#667bbf99" }
+                        GradientStop { position: 1; color: "transparent" }
+                    }
+                }
+
+                icon: ""
+                maximumTextWidth: Math.max(0, Math.min(220, room - 46))
+                text: room >= 125 && root.spotify
+                    ? [root.spotify.trackTitle, root.spotify.trackArtist].filter(Boolean).join(" • ") : ""
+                onClicked: button => {
+                    if (button === Qt.LeftButton && root.spotify?.canTogglePlaying) root.spotify.togglePlaying()
+                    if (button === Qt.RightButton && root.spotify?.canGoNext) root.spotify.next()
+                    if (button === Qt.MiddleButton && root.spotify?.canGoPrevious) root.spotify.previous()
+                }
+
+                BarPopup {
+                    id: nowPlaying
+                    anchor.item: music
+                    heading: "  SPOTIFY"
+                    accent: "#82bd9d"
+                    detail: root.spotify?.isPlaying ? "PLAYING" : "PAUSED"
+                    body: Row {
+                        spacing: 14
+                        Rectangle {
+                            width: 88; height: 88
+                            radius: 4
+                            color: "#112c24"
+                            PopupLabel {
+                                anchors.centerIn: parent
+                                text: ""
+                                font.pixelSize: 36
+                                color: nowPlaying.accent
+                            }
+                            Image {
+                                anchors.fill: parent
+                                asynchronous: true
+                                sourceSize: Qt.size(176, 176)
+                                source: nowPlaying.visible ? (root.spotify?.trackArtUrl ?? "") : ""
+                            }
+                        }
+                        Column {
+                            width: 240
+                            spacing: 4
+                            PopupLabel {
+                                width: parent.width
+                                text: root.spotify?.trackTitle ?? ""
+                                wrapMode: Text.Wrap
+                                maximumLineCount: 2
+                                elide: Text.ElideRight
+                                color: "#deded8"
+                            }
+                            PopupLabel {
+                                width: parent.width
+                                text: root.spotify?.trackArtist ?? ""
+                                elide: Text.ElideRight
+                                color: nowPlaying.accent
+                            }
+                            PopupLabel {
+                                width: parent.width
+                                text: root.spotify?.trackAlbum ?? ""
+                                visible: text !== ""
+                                elide: Text.ElideRight
+                                font.pixelSize: 12
+                                color: "#989e99"
+                            }
+                            Row {
+                                BarItem {
+                                    height: 26; icon: ""
+                                    foreground: nowPlaying.accent
+                                    onClicked: if (root.spotify?.canGoPrevious) root.spotify.previous()
+                                }
+                                BarItem {
+                                    height: 26; icon: root.spotify?.isPlaying ? "" : ""
+                                    foreground: nowPlaying.accent
+                                    onClicked: if (root.spotify?.canTogglePlaying) root.spotify.togglePlaying()
+                                }
+                                BarItem {
+                                    height: 26; icon: ""
+                                    foreground: nowPlaying.accent
+                                    onClicked: if (root.spotify?.canGoNext) root.spotify.next()
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
             Row {
                 id: rightItems
-                anchors { right: parent.right; rightMargin: 8; top: parent.top; bottom: parent.bottom; topMargin: 3; bottomMargin: 3 }
+                anchors { right: parent.right; rightMargin: 20; top: parent.top; bottom: parent.bottom; topMargin: 4; bottomMargin: 8 }
                 spacing: 4
 
                 Rectangle {
@@ -428,35 +621,55 @@ ShellRoot {
                         if (button === Qt.LeftButton) Quickshell.execDetached(["ghostty", "-e", "nmtui"])
                     }
 
-                    Timer {
-                        id: networkHover
-                        interval: 350
-                        running: networkButton.hovered
-                    }
-                    PopupWindow {
+                    BarPopup {
                         anchor.item: networkButton
-                        visible: networkButton.hovered && !networkHover.running
-                        implicitWidth: networkInfo.implicitWidth
-                        implicitHeight: networkInfo.implicitHeight
-                        color: "#101010"
-
-                        BarItem {
-                            id: networkInfo
-                            anchors.fill: parent
-                            minimumWidth: 120
-                            implicitHeight: 46
+                        heading: "NETWORK"
+                        detail: root.linkType.toUpperCase()
+                        body: PopupLabel {
                             text: root.networkDetails
+                            lineHeight: 1.4
                         }
                     }
                 }
                 BarItem {
+                    id: bluetoothButton
                     height: parent.height
                     visible: !!root.bluetoothAdapter
                     foreground: root.bluetoothConnected ? "#5ee39b" : root.ivory
                     text: !root.bluetoothAdapter?.enabled ? "󰂲" : root.bluetoothConnected ? "󰂱" : "󰂯"
                     onClicked: button => {
-                        if (button === Qt.LeftButton) Quickshell.execDetached(["blueman-manager"])
-                        else if (button === Qt.RightButton) root.toggleBluetooth()
+                        if (button === Qt.LeftButton) {
+                            bluetoothInfo.expanded = false
+                            Quickshell.execDetached(["ghostty", "-e", "bluetui"])
+                        } else if (button === Qt.RightButton && root.bluetoothAdapter) {
+                            root.bluetoothAdapter.enabled = !root.bluetoothAdapter.enabled
+                        }
+                    }
+                    BarPopup {
+                        id: bluetoothInfo
+                        anchor.item: bluetoothButton
+                        heading: "BLUETOOTH"
+                        detail: root.bluetoothAdapter?.enabled ? "ON" : "OFF"
+                        body: Column {
+                            spacing: 8
+                            PopupLabel {
+                                visible: !root.bluetoothConnected
+                                text: root.bluetoothAdapter?.enabled ? "No connected devices" : "Bluetooth is off"
+                            }
+                            Repeater {
+                                model: root.connectedDevices
+                                PopupLabel {
+                                    required property var modelData
+                                    text: (modelData.name || modelData.deviceName || modelData.address)
+                                        + (modelData.batteryAvailable ? "  " + Math.round(modelData.battery * 100) + "%" : "")
+                                }
+                            }
+                            PopupLabel {
+                                text: "Click: bluetui   Right-click: power"
+                                font.pixelSize: 12
+                                color: "#b4a28c"
+                            }
+                        }
                     }
                 }
                 Divider {}
@@ -471,7 +684,7 @@ ShellRoot {
                     selected: root.audio?.muted ?? false
                     onClicked: button => {
                         if (button === Qt.LeftButton && root.audio) root.audio.muted = !root.audio.muted
-                        else if (button === Qt.RightButton) audioPicker.visible = !audioPicker.visible
+                        else if (button === Qt.RightButton) audioPicker.expanded = !audioPicker.expanded
                     }
                     onScrolled: delta => {
                         if (!root.audio || !delta) return
@@ -483,31 +696,27 @@ ShellRoot {
                         }
                     }
 
-                    PopupWindow {
+                    BarPopup {
                         id: audioPicker
                         anchor.item: volumeButton
-                        implicitWidth: outputRows.implicitWidth + 8
-                        implicitHeight: outputRows.implicitHeight + 8
-                        color: "#101010"
-
-                        Column {
-                            id: outputRows
-                            x: 4
-                            y: 4
+                        heading: "AUDIO"
+                        detail: "OUTPUT"
+                        body: Column {
                             spacing: 4
 
                             Repeater {
                                 model: root.audioOutputs
                                 BarItem {
                                     required property var modelData
-                                    height: 26
-                                    minimumWidth: 180
+                                    height: 30
+                                    width: 284
+                                    maximumTextWidth: width - 2 * padding
                                     selected: modelData === Pipewire.defaultAudioSink
                                     text: modelData.description || modelData.nickname || modelData.name
                                     onClicked: button => {
                                         if (button !== Qt.LeftButton) return
                                         Pipewire.preferredDefaultAudioSink = modelData
-                                        audioPicker.visible = false
+                                        audioPicker.expanded = false
                                     }
                                 }
                             }

@@ -11,6 +11,7 @@ return {
 	work_browser = 'helium-browser --force-device-scale-factor=1.2 --profile-directory="Work"',
 	launcher = "hyprlauncher",
 	file_manager = "ghostty -e yazi",
+	ardour = "ardour9",
 	bluetooth_manager = "if command -v bluetui >/dev/null; then exec ghostty -e bluetui; else exec blueman-manager; fi",
 	lock = require("lua.lock"),
 	music = is_arm64 and "helium-browser --app=https://open.spotify.com/" or "spotify",

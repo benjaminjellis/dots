@@ -36,7 +36,7 @@ Rectangle {
             c.lineWidth = 1
             c.beginPath()
             for (let x = 0; x < width; x += 50) {
-                for (let y = 0; y < height; y += 50) {
+                for (let y = 24; y < height; y += 50) {
                     c.moveTo(x - 2, y); c.lineTo(x + 2, y)
                     c.moveTo(x, y - 2); c.lineTo(x, y + 2)
                 }

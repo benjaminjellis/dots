@@ -1,6 +1,6 @@
 {
   "extras": [
-
+    "lazyvim.plugins.extras.lang.elm"
   ],
   "install_version": 7,
   "news": {

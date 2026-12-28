@@ -1,13 +1,13 @@
 # EVA / Geofront: amber instrumentation, mint activity, red alerts.
 image=/home/ben/.config/swaylock/assets/eva-lock.png
-scaling=fit
-color=051411
+scaling=fill
+color=000000
 indicator-idle-visible
 indicator-radius=65
 indicator-thickness=12
-inside-color=051411
-inside-clear-color=051411
-inside-ver-color=051411
+inside-color=000000
+inside-clear-color=000000
+inside-ver-color=000000
 inside-wrong-color=260e0d
 ring-color=f08724
 ring-clear-color=f08724

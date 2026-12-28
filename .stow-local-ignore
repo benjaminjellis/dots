@@ -24,3 +24,4 @@ _darcs
 ^/\.aws$
 ^/\.codex$
 ^/(paru-)?packages\.txt$
+^/dots\.nix$

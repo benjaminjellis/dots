@@ -43,7 +43,7 @@ Rectangle {
         y: 34; width: parent.width - 80
         text: panel.deviceName
         elide: Text.ElideRight
-        color: "#f4e8dc"
+        color: "#d0b892"
         font.pixelSize: 15
     }
     Label {

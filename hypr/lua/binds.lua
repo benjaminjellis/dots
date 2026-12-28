@@ -2,21 +2,31 @@ local function bind_exec(keys, command, opts)
 	hl.bind(keys, hl.dsp.exec_cmd(command), opts)
 end
 
-local function bind_helium_app(keys, class, command)
+local function bind_helium_app(keys, class_pattern, command, startup_seconds)
+	local pending_until
 	hl.bind(keys, function()
 		-- Chromium and Helium use identical web app classes.
 		for _, window in ipairs(hl.get_windows({ mapped = true })) do
-			if window.class == class then
+			if window.class:match(class_pattern) then
 				local process = io.open("/proc/" .. window.pid .. "/comm")
 				if process then
 					local name = process:read("*l")
 					process:close()
 					if name == "helium" then
+						pending_until = nil
 						hl.dispatch(hl.dsp.focus({ window = "address:" .. window.address }))
 						return
 					end
 				end
 			end
+		end
+		-- Ignore repeat presses until the app maps a window or startup times out.
+		if startup_seconds then
+			local now = os.time()
+			if pending_until and now < pending_until then
+				return
+			end
+			pending_until = now + startup_seconds
 		end
 		hl.exec_cmd(command)
 	end)
@@ -91,12 +101,13 @@ return function(apps)
 	bind_exec(main_mod .. " + SHIFT + B", apps.work_browser)
 	bind_exec(main_mod .. " + space", apps.launcher)
 	bind_exec(main_mod .. " + F", apps.file_manager)
+	bind_exec(main_mod .. " + R", apps.ardour)
 	if apps.is_arm64 then
-		bind_helium_app(main_mod .. " + S", "chrome-open.spotify.com__-Default", apps.music)
+		bind_helium_app(main_mod .. " + S", "^chrome%-open%.spotify%.com__", apps.music, 10)
 	else
 		bind_exec(main_mod .. " + S", apps.music)
 	end
-	bind_helium_app(main_mod .. " + W", "chrome-web.whatsapp.com__-Default", apps.whatsapp)
+	bind_helium_app(main_mod .. " + W", "^chrome%-web%.whatsapp%.com__%-Default$", apps.whatsapp)
 	bind_exec(main_mod .. " + N", apps.sunset_warmer)
 	bind_exec(main_mod .. " + SHIFT + N", apps.sunset_cooler)
 	bind_exec(main_mod .. " + V", apps.vpn_connect)

@@ -4,10 +4,11 @@ Rectangle {
     id: control
     property alias text: label.text
     property string icon: ""
-    property color foreground: "#f4e8dc"
+    property color foreground: "#d0b892"
     property color highlight: "#f08724"
     property bool selected: false
     property real level: -1
+    property real maximumTextWidth: Infinity
     property int minimumWidth: 0
     property int padding: 6
     property alias hovered: pointer.containsMouse
@@ -16,13 +17,15 @@ Rectangle {
 
     implicitWidth: Math.max(minimumWidth, Math.ceil(content.implicitWidth) + 2 * padding)
     radius: 4
-    color: selected ? highlight : hovered ? "#282828" : "transparent"
+    color: selected ? highlight : hovered ? "#392a1e" : "transparent"
     Behavior on color { ColorAnimation { duration: 110 } }
 
     Row {
         id: content
         anchors.centerIn: parent
         spacing: 4
+        scale: pointer.pressed ? 0.94 : 1
+        Behavior on scale { NumberAnimation { duration: 90; easing.type: Easing.OutCubic } }
 
         Text {
             anchors.verticalCenter: parent.verticalCenter
@@ -39,6 +42,8 @@ Rectangle {
 
         Text {
             id: label
+            width: Math.min(implicitWidth, control.maximumTextWidth)
+            elide: Text.ElideMiddle
             anchors.verticalCenter: parent.verticalCenter
             visible: text !== ""
             textFormat: Text.PlainText
